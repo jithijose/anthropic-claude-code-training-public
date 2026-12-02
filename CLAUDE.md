@@ -1,3 +1,7 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Claude Code Training — Repo Rescue
 
 Training repository for the Repo Rescue workshop. Learners take a ticket end to end against the Northwind Payments merchant console, then open a pull request here to be scored.
@@ -18,10 +22,34 @@ Read the narrowest one that applies before you write code.
 - `docs/tickets/` — the tickets engineers work, written as they arrive on a sprint board
 - `docs/specs/` — where plans go before code does, and the template they follow
 - `docs/ORG-STANDARDS.md` — the org-wide engineering standards every service is measured against
-- `.claude/` — the skills (`/spec`, `/pr`, `/ship-ready`) and the `bug-investigator` subagent. Open Claude Code at this root and they are available everywhere
+- `.claude/` — the skills (`/spec`, `/pr`, `/ship-ready`, `/submit`) and the `bug-investigator` subagent. Open Claude Code at this root and they are available everywhere
 - `build-battle/` — the exercise brief and the scoring rubric
 - `build-battle/merchant-console/` — Northwind Payments, the application itself
 - `.github/` — pull request template and the grading workflow
+
+## Commands
+
+The only code is the Next.js app. There is no root `package.json`, so run these from `build-battle/merchant-console/`:
+
+```bash
+npm install
+npm run dev                                   # http://localhost:3000 (redirects to /overview)
+npm test                                      # vitest, Node environment, src/**/*.test.ts
+npx vitest run src/lib/money.test.ts          # one test file
+npx vitest run -t "groups thousands"             # tests whose name matches
+npm run lint
+npm run build                                 # also type-checks
+```
+
+`.claude/launch.json` defines a `merchant-console` dev-server config for the preview browser.
+
+## How the console fits together
+
+- **Data is generated, not loaded.** `src/data/generate.ts` builds payments, refunds, disputes and payouts deterministically, anchored to `GENERATED_AT` (2026-08-13 UTC). That date is the app's "now". Code that compares against `new Date()` will drift from the data.
+- **One in-memory store.** `src/data/store.ts` holds that data on `globalThis` so hot reloads keep it. Writes persist until the dev server restarts.
+- **One query path.** `src/data/queries.ts` is `parseFilters` (URL params → `PaymentFilters`) → `filterPayments` → `sortPayments` → `paginate`. `GET /api/payments`, `GET /api/payments/export` and the payments page all go through it.
+- **Pages read data directly.** Routes under `src/app/` are server components that import from `src/data/` (`queries`, `metrics`, `analytics`, `store`). Route handlers in `src/app/api/` are thin wrappers over the same functions, for client fetches and downloads.
+- **Shared helpers live in `src/lib/`.** Money is in `money.ts`, UTC and timezone handling in `dates.ts`, CSV columns and filename in `csv.ts`. Each has a test beside it.
 
 ## Conventions
 

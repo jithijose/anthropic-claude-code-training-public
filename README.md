@@ -27,8 +27,8 @@ Every merchant, cardholder, and amount in this repository is generated. Northwin
 ## Quick Start
 
 ```bash
-git clone https://github.com/JJFromTenex/claude-code-training.git
-cd claude-code-training/build-battle/merchant-console
+git clone https://github.com/tenex-labs/anthropic-claude-code-training-public.git
+cd anthropic-claude-code-training-public/build-battle/merchant-console
 npm install
 npm run dev
 ```
@@ -64,7 +64,7 @@ It is both where you get the work and where you hand it in.
 |------|-----------|
 | `docs/tickets/` | The tickets you work |
 | `docs/specs/` | Where your plans go, and the template they follow |
-| `build-battle/` | The exercise brief, scoring, and the skills and subagent you get |
+| `build-battle/` | The exercise brief and scoring |
 | `build-battle/merchant-console/` | Northwind Payments, the application itself |
 | `.github/` | PR template and the grading workflow |
 
@@ -79,7 +79,7 @@ It is both where you get the work and where you hand it in.
 
 ## What comes preloaded
 
-Run Claude Code from `build-battle/` and you get:
+Run Claude Code anywhere in this repository (the skills and subagent live in `.claude/` at the root) and you get:
 
 | | What it does |
 |---|---|
